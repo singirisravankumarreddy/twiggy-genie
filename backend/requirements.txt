@@ -1,0 +1,28 @@
+# Core web & API
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+email-validator>=2.2.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+
+# Database (PostgreSQL + SQLAlchemy 2 + Alembic)
+sqlalchemy>=2.0.35,<3.0.0
+alembic>=1.14.0,<2.0.0
+psycopg[binary]>=3.2.3,<4.0.0
+
+# Security & Auth
+bcrypt>=4.2.0,<5.0.0
+
+# Official Python MCP SDK (Streamable HTTP)
+mcp>=1.9.0,<2.0.0
+
+# AI Provider (Official Google GenAI SDK)
+google-genai>=1.10.0,<2.0.0
+
+# HTTP client (used for evals & optional OpenAI-compatible provider)
+httpx>=0.28.0,<1.0.0
+
+# Testing
+pytest>=8.3.0,<9.0.0
+pytest-asyncio>=0.24.0,<1.0.0

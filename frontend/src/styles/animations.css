@@ -1,0 +1,67 @@
+/* Smooth micro-interactions and streaming indicators */
+
+@keyframes tg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tg-blink {
+  0%, 45% {
+    opacity: 1;
+  }
+  50%, 95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tg-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(240, 78, 35, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(240, 78, 35, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(240, 78, 35, 0);
+  }
+}
+
+@keyframes tg-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-up {
+  animation: tg-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.streaming-caret::after {
+  content: "▍";
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--accent);
+  animation: tg-blink 0.9s infinite;
+}
+
+.pulse-accent {
+  animation: tg-pulse-ring 2.2s infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f3ede4 25%, #faf6f0 50%, #f3ede4 75%);
+  background-size: 200% 100%;
+  animation: tg-shimmer 1.4s ease-in-out infinite;
+}
