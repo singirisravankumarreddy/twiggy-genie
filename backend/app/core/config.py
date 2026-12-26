@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -73,14 +74,19 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + url[len("postgres://") :]
         if url.startswith("postgresql://") and "+psycopg" not in url and "+asyncpg" not in url:
             return "postgresql+psycopg://" + url[len("postgresql://") :]
+        # On Vercel serverless, the project root filesystem is read-only; /tmp is writable
+        if url == "sqlite:///./twiggy_genie.db" and os.environ.get("VERCEL"):
+            return "sqlite:////tmp/twiggy_genie.db"
         return url
 
     @property
     def resolved_dataset_dir(self) -> Path:
         if self.dataset_dir:
             return Path(self.dataset_dir)
-        # backend/app/core/config.py -> repo root/data
+        # Check backend/data first (bundled inside Vercel Services backend root),
+        # then repo-root/data for local dev and Docker.
         candidates = [
+            Path(__file__).resolve().parents[2] / "data",
             Path(__file__).resolve().parents[3] / "data",
             Path("/app/data"),
             Path.cwd() / "data",

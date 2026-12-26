@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { KeyRound, Copy, Check, Trash2, PlugZap, Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { useApp } from "@/components/providers/AppProvider";
-import { MCP_ENDPOINT_URL, apiFetch } from "@/lib/api";
+import { getMcpEndpointUrl, apiFetch } from "@/lib/api";
 import type { ApiTokenSummary } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -13,6 +13,11 @@ export default function SettingsPage() {
   const [label, setLabel] = useState("Claude Desktop");
   const [newToken, setNewToken] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [mcpUrl, setMcpUrl] = useState("/mcp");
+
+  useEffect(() => {
+    setMcpUrl(getMcpEndpointUrl());
+  }, []);
 
   const loadTokens = async () => {
     if (!user) return;
@@ -65,7 +70,7 @@ export default function SettingsPage() {
     {
       mcpServers: {
         "twiggy-genie": {
-          url: MCP_ENDPOINT_URL,
+          url: mcpUrl,
           headers: {
             Authorization: `Bearer ${newToken || "<YOUR_BEARER_TOKEN>"}`,
           },
@@ -95,11 +100,11 @@ export default function SettingsPage() {
           </h2>
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF6F0] border border-[#E6DFD3] px-3.5 py-2.5">
             <code className="text-sm font-mono font-semibold text-stone-800 flex-1 break-all">
-              {MCP_ENDPOINT_URL}
+              {mcpUrl}
             </code>
             <button
               type="button"
-              onClick={() => void copyText(MCP_ENDPOINT_URL, "endpoint")}
+              onClick={() => void copyText(mcpUrl, "endpoint")}
               className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#DFD6C7] px-2.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
             >
               {copiedKey === "endpoint" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}

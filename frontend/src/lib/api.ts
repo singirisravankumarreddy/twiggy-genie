@@ -1,10 +1,38 @@
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+// In Vercel Services mode (same-origin rewrites), leave NEXT_PUBLIC_API_URL unset
+// so browser calls use relative paths ("/api/...", "/mcp") on the active deployment domain.
+// For standalone local dev (separate backend port), set NEXT_PUBLIC_API_URL=http://127.0.0.1:8000.
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
+export function getMcpEndpointUrl(): string {
+  if (process.env.NEXT_PUBLIC_MCP_URL) {
+    return process.env.NEXT_PUBLIC_MCP_URL.replace(/\/$/, "");
+  }
+  if (API_BASE_URL) {
+    return `${API_BASE_URL}/mcp`;
+  }
+  if (typeof window !== "undefined") {
+    return `${window.location.origin}/mcp`;
+  }
+  return "/mcp";
+}
 
 export const MCP_ENDPOINT_URL = (
-  process.env.NEXT_PUBLIC_MCP_URL || `${API_BASE_URL}/mcp`
+  process.env.NEXT_PUBLIC_MCP_URL || (API_BASE_URL ? `${API_BASE_URL}/mcp` : "/mcp")
 ).replace(/\/$/, "");
+
+/**
+ * Build a backend URL for server-side Next.js runtime code (Server Components / Route Handlers).
+ * Uses Vercel's injected service binding (BACKEND_INTERNAL_URL) at runtime — never during builds.
+ */
+export function getServerApiUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const bindingUrl = process.env.BACKEND_INTERNAL_URL;
+  if (bindingUrl) {
+    return new URL(normalizedPath, bindingUrl).toString();
+  }
+  const fallback = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  return new URL(normalizedPath, fallback).toString();
+}
 
 const TOKEN_KEY = "twiggy_genie_token";
 

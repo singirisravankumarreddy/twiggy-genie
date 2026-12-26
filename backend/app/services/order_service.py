@@ -343,6 +343,8 @@ def place_order_with_confirmation(
 
 
 def get_order_by_id(db: Session, user: User, order_id: str) -> OrderOut:
+    # Lazily advance elapsed active orders (ensures progression works in serverless too)
+    advance_active_orders(db)
     oid = order_id.strip()
     order = db.scalar(
         select(Order)
@@ -357,6 +359,7 @@ def get_order_by_id(db: Session, user: User, order_id: str) -> OrderOut:
 
 
 def list_user_orders(db: Session, user: User, limit: int = 30) -> list[OrderOut]:
+    advance_active_orders(db)
     orders = list(
         db.scalars(
             select(Order)

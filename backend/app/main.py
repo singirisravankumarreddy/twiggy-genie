@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -82,7 +83,9 @@ async def lifespan(_app: FastAPI):
 
     stop_event = asyncio.Event()
     sim_task = None
-    if settings.enable_order_simulator and settings.app_env != "test":
+    # On Vercel serverless, orders advance lazily on read via advance_active_orders()
+    # rather than holding an infinite background loop between requests.
+    if settings.enable_order_simulator and settings.app_env != "test" and not os.environ.get("VERCEL"):
         sim_task = asyncio.create_task(order_simulator_loop(stop_event))
 
     if settings.mcp_enabled:
